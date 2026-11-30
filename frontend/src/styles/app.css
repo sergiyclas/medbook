@@ -296,6 +296,7 @@ a {
 
 .field {
   display: grid;
+  align-content: start;
   gap: 6px;
   font-size: 14px;
 }
@@ -319,6 +320,11 @@ textarea {
   background: var(--card);
   color: var(--ink);
   font: inherit;
+}
+
+/* the native calendar icon otherwise makes it a pixel taller than its neighbours */
+input[type='date'] {
+  height: 42px;
 }
 
 textarea {
