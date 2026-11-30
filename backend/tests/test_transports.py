@@ -187,6 +187,20 @@ def test_twilio_adapter_calls_the_sdk_with_its_own_argument_names() -> None:
     ]
 
 
+class TrialOnlyMessages(FakeMessages):
+    def create(self, **kwargs) -> None:
+        if kwargs["body"] != adapters.TRIAL_TEMPLATE:
+            raise TwilioRestException(400, "/Messages", "trial", code=adapters.TRIAL_TEMPLATE_ONLY)
+        self.created.append(kwargs)
+
+
+def test_twilio_trial_falls_back_to_the_predefined_template() -> None:
+    client = FakeTwilio()
+    client.messages = TrialOnlyMessages()
+    TwilioSmsAdapter("AC1", "t", "+15005550006", client=client).send(SMS)
+    assert [m["body"] for m in client.messages.created] == [adapters.TRIAL_TEMPLATE]
+
+
 @pytest.mark.parametrize(("status", "transient"), [(400, False), (429, True), (503, True)])
 def test_twilio_adapter_maps_http_status(status: int, transient: bool) -> None:
     error = TwilioRestException(status, "/Messages", "nope", code=21608)
