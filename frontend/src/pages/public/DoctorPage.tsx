@@ -155,23 +155,27 @@ export function DoctorPage() {
               )}
               {slot && (
                 <div className="stack">
-                  <Talon
-                    startsAt={slot.starts_at}
-                    doctorName={d.full_name}
-                    specialization={d.specialization.name}
-                    room={d.room}
-                    muted
-                  />
-                  <label className="field">
-                    <span>Що турбує (необов’язково)</span>
-                    <textarea
-                      value={reason}
-                      maxLength={500}
-                      onChange={(e) => setReason(e.target.value)}
-                      placeholder="Наприклад: підвищений тиск зранку"
-                    />
-                    <small>Лікар побачить це перед прийомом.</small>
-                  </label>
+                  {(!user || user.role === 'patient') && (
+                    <>
+                      <Talon
+                        startsAt={slot.starts_at}
+                        doctorName={d.full_name}
+                        specialization={d.specialization.name}
+                        room={d.room}
+                        muted
+                      />
+                      <label className="field">
+                        <span>Що турбує (необов’язково)</span>
+                        <textarea
+                          value={reason}
+                          maxLength={500}
+                          onChange={(e) => setReason(e.target.value)}
+                          placeholder="Наприклад: підвищений тиск зранку"
+                        />
+                        <small>Лікар побачить це перед прийомом.</small>
+                      </label>
+                    </>
+                  )}
                   <ErrorBox error={action.error} />
                   {!user && (
                     <Link className="btn" to={`/login?next=/doctors/${d.id}`}>

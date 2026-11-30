@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import type { ApiError } from '../api/client'
 import type { AppointmentStatus, NotificationStatus, Role } from '../api/types'
-import { useAuth } from '../auth/context'
+import { HOME_BY_ROLE, useAuth } from '../auth/context'
 import { NOTIFICATION_STATUS, STATUS } from '../lib/labels'
 import { ToastContext } from './toast'
 
@@ -80,13 +80,7 @@ export function RequireRole({ role, children }: { role: Role; children: ReactNod
   const location = useLocation()
   if (!ready) return <Loading />
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />
-  if (user.role !== role) {
-    return (
-      <div className="wrap">
-        <ErrorBox error="Ця сторінка доступна іншій ролі. Увійдіть під відповідним обліковим записом." />
-      </div>
-    )
-  }
+  if (user.role !== role) return <Navigate to={HOME_BY_ROLE[user.role]} replace />
   return <>{children}</>
 }
 
